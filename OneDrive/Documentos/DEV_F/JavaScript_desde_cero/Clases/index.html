@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Generador de Contraseñas</title>
+<meta name="color-scheme" content="dark light" />
+<style>
+    :root{
+    --bg: #0f1115;
+    --panel: #151a22;
+    --panel-2: #10151d;
+    --text: #e6ebf4;
+    --muted: #a7b0c0;
+    --brand: #7aa2ff;
+    --ok: #7df0d1;
+    --warn: #ffd166;
+    --bad: #ff6b6b;
+    --radius: 16px;
+    --gap: 1rem;
+    --border: #202838;
+    --focus: #95b8ff;
+    }
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color: var(--text);
+    background: radial-gradient(1200px 600px at 10% -10%, #172033 0, #0b0f18 50%, #080b12 100%), var(--bg);
+    line-height: 1.4;
+    display: grid;
+    place-items: start center;
+    padding: 2.2rem 1rem;
+    }
+    .app{
+    width: min(980px, 100%);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    }
+
+    /* ----- Header ----- */
+    .header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    }
+    .title{
+    font-size: clamp(1.2rem, 1.5vw + .9rem, 1.8rem);
+    margin: 0;
+    letter-spacing: .3px;
+    }
+    .muted{ color: var(--muted); }
+
+    /* ----- Panel principal ----- */
+    .panel{
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: 0 12px 40px rgba(0,0,0,.28);
+    }
+
+    .output-row{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .6rem;
+    }
+    .password-box{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .6rem;
+    background: #0f1624;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: .6rem .7rem;
+    }
+    #password{
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: 600 1.05rem/1.2 ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .btn{
+    border: 1px solid var(--border);
+    background: #1a2132;
+    color: var(--text);
+    padding: .65rem .9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform .06s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); border-color: #2d3950; }
+    .btn:focus-visible{
+    outline: 3px solid color-mix(in hsl, var(--focus) 55%, transparent);
+    outline-offset: 2px;
+    }
+    .btn.primary{
+    background: linear-gradient(135deg, var(--brand), var(--ok));
+    color: #0b0f16;
+    border-color: #2a334a;
+    }
+    .btn.ghost{ background: transparent; }
+
+    /* ----- Controles ----- */
+    .grid{
+    display: grid;
+    gap: 1rem;
+    }
+    @media (min-width: 860px){
+        .grid{
+        grid-template-columns: 1.1fr .9fr;
+        }
+    }
+    .section h3{
+        margin: 0 0 .5rem;
+        font-size: 1.05rem;
+    }
+    .row{ display: grid; gap: .35rem; }
+
+    .range{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .7rem;
+    }
+    .range output{
+    min-width: 3ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding: .25rem .5rem;
+    border-radius: .5rem;
+    border: 1px solid var(--border);
+    background: #0f1624;
+    }
+    input[type="range"]{
+    width: 100%;
+    accent-color: var(--brand);
+    }
+
+    .checks{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem .8rem;
+    }
+    .check{
+    display: flex;
+    gap: .55rem;
+    align-items: center;
+    padding: .5rem .6rem;
+    border: 1px solid var(--border);
+    border-radius: .6rem;
+    background: #0f1624;
+    transition: border-color .2s ease, background .2s ease;
+    }
+    .check:hover{ border-color: #2a344d; background: #111a2b; }
+    .check input{
+    width: 18px; height: 18px;
+    accent-color: var(--brand);
+    }
+
+    /* ----- Medidor de fuerza ----- */
+    .strength{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .6rem;
+    padding: .7rem .8rem;
+    border-radius: .8rem;
+    border: 1px solid var(--border);
+    background: #0f1624;
+    }
+    .bars{
+    display: grid;
+    grid-auto-flow: column;
+    gap: .35rem;
+    }
+    .bar{
+    width: 46px; height: 10px; border-radius: 999px; background: #222a3c; border: 1px solid #1e2535;
+    transition: background .2s ease, border-color .2s ease;
+    }
+    .bar.is-on.level-0{ background: var(--bad); border-color: #5a2323; }
+    .bar.is-on.level-1{ background: var(--warn); border-color: #5a4a23; }
+    .bar.is-on.level-2{ background: #77d08e; border-color: #1d3e2a; }
+    .bar.is-on.level-3{ background: var(--ok); border-color: #1f4a42; }
+
+    .strength .label{
+    font-weight: 700;
+    letter-spacing: .3px;
+    }
+
+    /* ----- Footer acciones ----- */
+    .actions{
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    }
+
+    /* ----- Toast ----- */
+    .toast{
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    background: #111a2b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .6rem .8rem;
+    border-radius: .7rem;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+    opacity: 1; transform: translateY(0);
+    }
+
+    /* ----- A11y focus generales ----- */
+    a, button, input, textarea, label{ outline-color: var(--focus); }
+    </style>
+    <script src="./main.js"></script>
+</head>
+<body>
+    <div class="app">
+    <header class="header">
+        <h1 class="title">🔐 Generador de Contraseñas</h1>
+        <p class="muted">Elige opciones, genera, copia y revisa la fortaleza.</p>
+    </header>
+
+    <!-- Salida -->
+    <section class="panel">
+    <div class="output-row">
+    <div class="password-box">
+    <input id="password" type="text" value="" placeholder="Presiona ‘Generar’…" aria-label="Contraseña generada" readonly />
+    <button id="copyBtn" class="btn ghost" aria-label="Copiar contraseña">📋 Copiar</button>
+    </div>
+    <button id="generateBtn" class="btn primary">Generar</button>
+    </div>
+</section>
